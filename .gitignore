@@ -1,0 +1,22 @@
+# Python / sanal ortam
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+# Paketleme çıktıları
+build/
+dist/
+*.spec
+*.exe
+*.zip
+# Yerel bilgiler
+.env
+.env.*
+!.env.example
+*.log
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store
