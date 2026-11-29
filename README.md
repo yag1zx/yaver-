@@ -1,111 +1,77 @@
-# YAVER
+# YAVER 0.15.0
 
-Windows için açık kaynaklı sistem izleme ve yerel yapay zekâ asistanı.
-Python, PySide6 ve psutil ile geliştirilmiştir. Sürüm: **0.9.1**.
+Windows 11 için sistem izleme ve bakım. Siyah arayüz, karşılama ekranı ve oturuma özel erişim izni içerir.
+Hesap, model veya harici kurulum hazırlama aracı gerekmez.
 
-## Özellikler
+## Tek dosya üretme
 
-- Canlı CPU, RAM ve sistem diski kullanımı.
-- Desteklenen donanımda CPU sıcaklığı, Windows'un bildirdiği RAM hızı.
-- Seçilen kullanıcı süreçlerinde çalışma kümesini azaltma.
-- Geçici klasördeki eski dosyaları tarama; seçim ve onayla Geri Dönüşüm Kutusu'na taşıma.
-- Run kayıtlarını ve başlangıç kısayollarını listeleme, yedekleyerek kapatma ve geri açma.
-- Ollama üzerinden yerel Türkçe sohbet ve sistem özeti.
-- Oturuma özel veri erişim izni; siyah–bordo arayüz.
-
-## Gereksinimler
-
-Windows 11 hedeflenir. Python 3.10 veya üzeri ve bu Python sürümüyle uyumlu
-PySide6/psutil paketleri gerekir. Tüm Windows ve donanım birleşimleri
-test edilmiş değildir. Windows dışındaki sistemler destek hedefi değildir.
-Sohbet için Ollama ve `qwen3:8b` modeli ayrıca kurulmalıdır.
-
-## Kaynaktan çalıştırma
-
-Depoyu indirip ZIP'ten çıkarın. Projenin README dosyasını içeren ana klasöründe
-PowerShell açın:
+Bu klasörde PowerShell açın (64 bit Python kurulu olmalıdır):
 
 ```powershell
-py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --upgrade pip
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe kaynak\yaver.py
+powershell -NoProfile -ExecutionPolicy Bypass -File .\paketle.ps1
 ```
 
-## Yerel yapay zekâ
+**cikti/YAVER.exe** oluşur. Paylaşılacak tek dosya budur.
+Kod, simge ve kurulum/kaldırma işlemleri EXE içinde paketlenir.
+Geçici derleme dosyaları Windows geçici klasöründe oluşturulup temizlenir.
+Kaynak klasöründe yalnızca geliştirme ortamı `.venv` ve çıktı klasörü `cikti` eklenir.
+Betik kalıcı yürütme politikasını değiştirmez; belirtilen politika yalnızca bu PowerShell işlemi içindir.
 
-[Ollama'yı](https://ollama.com/download/windows) kurduktan sonra yeni terminalde:
+## Kurulum
+
+YAVER.exe dosyasını açın. Karşılama ekranında **Bilgisayara kur** düğmesini seçin.
+Kurulum kullanıcı hesabına yapılır, masaüstü/Başlat menüsü kısayolları oluşturulur ve Windows uygulama listesine kayıt eklenir.
+Kurulu dizin: `%LOCALAPPDATA%\Programs\YAVER`.
+
+Bu dizinde yalnızca iki dosya bulunur:
+
+- **YAVER.exe**: Uygulama.
+- **Kaldir.cmd**: Windows'un kendi PowerShell'i üzerinden kaldırma işlemi.
+
+Yalnızca taşınabilir kullanım için **Çalışma alanını aç** düğmesini seçebilirsiniz.
+Taşınabilir kopya kurulum kaydı oluşturmaz; kaldırmak için çalışan uygulamayı kapatıp bu kopyayı silebilirsiniz.
+
+## Kaldırma
+
+Kurulu klasördeki **Kaldir.cmd**, uygulamadaki **Hakkında → YAVER'i kaldır** veya
+Windows **Yüklü uygulamalar → YAVER → Kaldır** kullanılabilir.
+İşlem onay ister; uygulama açık kalırsa durur. Süreçler zorla kapatılmaz.
+Yalnızca YAVER'in bilinen dosyaları, kendisine ait kısayolları ve kaldırma kaydı silinir.
+Başlangıç değişiklikleri, sensör bileşeni ve geçmiş korunur.
+Başlangıç değişikliklerini geri almak istiyorsanız kaldırmadan önce YAVER'den yeniden açın.
+
+## Geçmiş
+
+Başlangıç sayfasındaki küçük **Geçmiş** düğmesi son 200 başarılı değişikliği gösterir.
+Ayrı sekme yoktur. İzin olmadan geçmiş okunmaz. Kayıtlar `%LOCALAPPDATA%\YAVER\startup-history.json` içinde tutulur.
+Program adları, tarih, işlem ve kapsam kaydedilir; komut/dosya yolu kaydedilmez.
+
+## Geliştirme
 
 ```powershell
-ollama pull qwen3:8b
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install "PySide6>=6.6,<7" "psutil>=5.9,<8"
+.\.venv\Scripts\python.exe yaver.py
 ```
 
-Ollama'nın çalışıyor olması gerekir. YAVER `http://127.0.0.1:11434` adresine
-bağlanır; model adı `kaynak/yaver.py` içindeki `MODEL` sabitindedir.
-Model indirmesi için internet gerekir. Model hazır olduğunda sohbet yerel
-sunucu üzerinden çalışır; performans donanıma bağlıdır.
+Kaynaktan çalıştırılan sürümde **Bilgisayara kur** düğmesi gösterilmez; bu düğme Windows EXE'sinde kullanılabilir.
+RAM bakımı geçici çalışma kümesi küçültmesidir. Dosya temizliği seçim/onayla kutuya taşır; kutu boşaltılana kadar alan açılmaz.
+CPU sıcaklığı için izin sonrası sensör indirilebilir; Windows/PawnIO onayı gerekebilir.
 
-## CPU sıcaklığı
+## Doğrulama
 
-Veri erişim izni verildiğinde YAVER, sensör servisi hazır değilse sabitlenmiş
-LibreHardwareMonitor paketini resmî sürüm adresinden indirip SHA-256 değerini
-kontrol eder. İlk kurulum internet, Windows yönetici onayı ve gerektiğinde
-PawnIO onayı isteyebilir. Dosyalar `%LOCALAPPDATA%\YAVER\Sensors` altında tutulur.
-Sensör yoksa veya donanım desteklenmiyorsa sıcaklık okunamayabilir.
+İki dosyalı kurulum hazırlığı ve uygulamanın Windows çağrıları taklit edilerek kontrol edildi.
+Karşılama, beş sekme, izin, geçmiş ve kaldırma onay/iptal akışı test edildi.
+Gerçek Windows kurulum/kaldırması ve EXE paketlemesi geliştirme ortamında çalıştırılmadı; Windows'ta denenmelidir.
 
-## Windows EXE oluşturma
+## Lisans ve bağımlılıklar
 
-YAVER'i kapatın; proje ana klasöründe çalıştırın:
+YAVER kodu ve simgesi [MIT](LICENSE) lisanslıdır. Üçüncü taraf bileşenler kendi lisanslarına tabidir:
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-.\.venv\Scripts\python.exe -m PyInstaller --noconfirm --clean --onefile --windowed --name YAVER-Asistan --icon kaynak\yaver.ico kaynak\yaver.py
-```
+- [Python](https://www.python.org/psf/license/)
+- [PySide6 / Qt](https://doc.qt.io/qtforpython-6/licenses.html)
+- [psutil](https://github.com/giampaolo/psutil)
+- [PyInstaller](https://pyinstaller.org/en/stable/license.html)
+- [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) ve [PawnIO](https://github.com/namazso/PawnIO) (ayrıca indirilen sensör bileşeni)
 
-Çıktı: `dist/YAVER-Asistan.exe`. Alternatif olarak `scripts/build.ps1`
-dosyasını PowerShell üzerinden çalıştırabilirsiniz. Bu çıktı taşınabilir
-uygulamadır; kurulum/kaldırma sihirbazı içermez. Windows çıktısı Windows'ta
-üretilmelidir. EXE kullanıcısının Python kurması gerekmez; Ollama/model ve
-sensör bileşeni ayrıca gereklidir.
-
-## Davranışlar ve sınırlar
-
-- İzin başlangıçta kapalıdır; sistem verisi ve dosya işlemleri izne bağlıdır.
-- Sohbet, izin varsa sistem özeti ve süreç adlarını yerel Ollama sunucusuna iletir.
-- Dosya taraması tüm bilgisayarı kapsamaz; geçici klasördeki 7 günden eski adayları inceler.
-- Kutuya taşımak, Geri Dönüşüm Kutusu boşaltılana kadar diskte alan açmaz.
-- RAM bakımı uygulamaları kapatmaz; azalış geçicidir ve hız artışı garantisi değildir.
-- Başlangıç yönetimi tüm hizmetleri, görevleri ve mağaza uygulamalarını kapsamaz.
-- YAVER ile kapatılan kayıtlar geri açılmak için yedeklenir. YAVER'i silmek
-  kapatılan kayıtları kendiliğinden geri getirmez; kaldırmadan önce geri açın.
-- “Kapalı (Windows)” kayıtları Windows ayarlarından açılır. Tanınmayan Windows
-  durum bayraklarında “Bilinmiyor” gösterilir.
-- Donanım ve yetki nedeniyle bir özellik kullanılamıyorsa arayüzde hata/durum gösterilir.
-
-## Depo düzeni
-
-| Yol | İçerik |
-|---|---|
-| `kaynak/yaver.py` | Uygulama kodu |
-| `kaynak/yaver.ico` | Windows simgesi |
-| `scripts/build.ps1` | Windows paketleme komutları |
-| `requirements.txt` | Çalışma bağımlılıkları |
-| `requirements-dev.txt` | Paketleme bağımlılıkları |
-| `LICENSE` | YAVER için MIT lisansı |
-| `THIRD_PARTY.md` | Bağımsız bileşen kaynakları ve lisans notları |
-
-`.venv`, `build`, `dist`, günlükler ve kişisel yapılandırmalar depoya alınmaz.
-Hazır EXE dosyalarını kaynak kod deposu yerine GitHub Releases üzerinden
-paylaşabilirsiniz. İkili sürüm yayınlamadan önce üçüncü taraf lisanslarını kontrol edin.
-
-## Katkı ve hata bildirimi
-
-Issue açarken Windows ve YAVER sürümünü, sorunu tekrar oluşturma adımlarını
-ve kişisel bilgi içermeyen hata metnini ekleyin. Değişiklikleri pull request
-ile gönderebilirsiniz. Gerçek sistem değişikliklerini kendi test ortamınızda
-doğrulayın; ekran görüntülerindeki özel dosya yollarını gizleyin.
-
-## Lisans
-
-YAVER kaynak kodu ve simgesi [MIT](LICENSE) lisanslıdır.
-Üçüncü taraf bileşenler için [THIRD_PARTY.md](THIRD_PARTY.md) dosyasına bakın.
+İkili sürüm yayınlarken kullanılan bileşenlerin lisans ve bildirimlerini koruyun.
