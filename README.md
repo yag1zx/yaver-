@@ -1,77 +1,112 @@
-# YAVER 0.15.0
+# YAVER
 
-Windows 11 için sistem izleme ve bakım. Siyah arayüz, karşılama ekranı ve oturuma özel erişim izni içerir.
-Hesap, model veya harici kurulum hazırlama aracı gerekmez.
+Windows 11 için açık kaynaklı sistem izleme ve bakım uygulaması.
 
-## Tek dosya üretme
+**Sürüm: 0.15.0**
 
-Bu klasörde PowerShell açın (64 bit Python kurulu olmalıdır):
+YAVER; sistem bilgilerini görüntüleme, geçici dosyaları temizleme, bellek bakımı ve başlangıç uygulamalarını yönetme araçlarını sade bir arayüzde sunar. Sistem bilgilerine erişim, karşılama ekranında verdiğiniz izne bağlıdır.
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\paketle.ps1
-```
+## İndirme ve kullanım
 
-**cikti/YAVER.exe** oluşur. Paylaşılacak tek dosya budur.
-Kod, simge ve kurulum/kaldırma işlemleri EXE içinde paketlenir.
-Geçici derleme dosyaları Windows geçici klasöründe oluşturulup temizlenir.
-Kaynak klasöründe yalnızca geliştirme ortamı `.venv` ve çıktı klasörü `cikti` eklenir.
-Betik kalıcı yürütme politikasını değiştirmez; belirtilen politika yalnızca bu PowerShell işlemi içindir.
+GitHub deposunun **Releases** bölümünden güncel `YAVER.exe` dosyasını indirip çalıştırın. Hazır EXE sürümünü kullanmak için Python kurulumu gerekmez.
+
+Karşılama ekranında iki seçenek bulunur:
+
+- **Çalışma alanını aç:** Uygulamayı taşınabilir olarak kullanır.
+- **Bilgisayara kur:** Uygulamayı kullanıcı hesabınıza kurar.
+
+## Özellikler
+
+- İşlemci, bellek ve disk bilgilerinin görüntülenmesi.
+- Geçici dosyaların taranması ve seçilen dosyaların Geri Dönüşüm Kutusu'na taşınması.
+- Seçilen süreçler için bellek bakımı.
+- Başlangıç uygulamalarının etkinleştirilmesi ve devre dışı bırakılması.
+- Başlangıç uygulamalarında yapılan son 200 başarılı değişikliğin görüntülenmesi.
+- Siyah ve gri tonlarında arayüz, genişleyen yan menü ve karşılama ekranı.
+
+Bellek bakımı, süreçlerin çalışma kümesini geçici olarak küçültür; kalıcı performans veya FPS artışı garantisi vermez. Geri Dönüşüm Kutusu'na taşınan dosyalar, kutu boşaltılana kadar diskte yer kaplamaya devam eder.
 
 ## Kurulum
 
-YAVER.exe dosyasını açın. Karşılama ekranında **Bilgisayara kur** düğmesini seçin.
-Kurulum kullanıcı hesabına yapılır, masaüstü/Başlat menüsü kısayolları oluşturulur ve Windows uygulama listesine kayıt eklenir.
-Kurulu dizin: `%LOCALAPPDATA%\Programs\YAVER`.
+Karşılama ekranındaki **Bilgisayara kur** düğmesini seçin.
 
-Bu dizinde yalnızca iki dosya bulunur:
+Kurulum kullanıcı hesabına yapılır. Masaüstü ve Başlat menüsü kısayolları oluşturulur; Windows'un yüklü uygulamalar listesine YAVER kaydı eklenir.
 
-- **YAVER.exe**: Uygulama.
-- **Kaldir.cmd**: Windows'un kendi PowerShell'i üzerinden kaldırma işlemi.
+Kurulum dizini:
 
-Yalnızca taşınabilir kullanım için **Çalışma alanını aç** düğmesini seçebilirsiniz.
-Taşınabilir kopya kurulum kaydı oluşturmaz; kaldırmak için çalışan uygulamayı kapatıp bu kopyayı silebilirsiniz.
+```text
+%LOCALAPPDATA%\Programs\YAVER
+```
+
+Bu dizinde iki dosya bulunur:
+
+| Dosya | Açıklama |
+| --- | --- |
+| `YAVER.exe` | Uygulama |
+| `Kaldir.cmd` | Kaldırma işlemini başlatan dosya |
 
 ## Kaldırma
 
-Kurulu klasördeki **Kaldir.cmd**, uygulamadaki **Hakkında → YAVER'i kaldır** veya
-Windows **Yüklü uygulamalar → YAVER → Kaldır** kullanılabilir.
-İşlem onay ister; uygulama açık kalırsa durur. Süreçler zorla kapatılmaz.
-Yalnızca YAVER'in bilinen dosyaları, kendisine ait kısayolları ve kaldırma kaydı silinir.
-Başlangıç değişiklikleri, sensör bileşeni ve geçmiş korunur.
-Başlangıç değişikliklerini geri almak istiyorsanız kaldırmadan önce YAVER'den yeniden açın.
+Aşağıdaki yöntemlerden birini kullanabilirsiniz:
 
-## Geçmiş
+- Uygulamada **Hakkında → YAVER'i kaldır**.
+- Windows'ta **Ayarlar → Uygulamalar → Yüklü uygulamalar → YAVER → Kaldır**.
+- Kurulum dizinindeki `Kaldir.cmd` dosyası.
 
-Başlangıç sayfasındaki küçük **Geçmiş** düğmesi son 200 başarılı değişikliği gösterir.
-Ayrı sekme yoktur. İzin olmadan geçmiş okunmaz. Kayıtlar `%LOCALAPPDATA%\YAVER\startup-history.json` içinde tutulur.
-Program adları, tarih, işlem ve kapsam kaydedilir; komut/dosya yolu kaydedilmez.
+Kaldırma işlemi onay ister. Uygulama açık kalırsa işlem durur; süreçler zorla kapatılmaz. YAVER'in uygulama dosyaları, kendisine ait kısayolları ve kaldırma kaydı silinir.
 
-## Geliştirme
+Başlangıç uygulamalarına yapılan değişiklikler, işlem geçmişi ve ayrıca kurulan sensör bileşenleri korunur. Başlangıç değişikliklerini geri almak istiyorsanız kaldırmadan önce ilgili uygulamaları YAVER üzerinden yeniden etkinleştirin.
+
+Taşınabilir sürümü kaldırmak için uygulamayı kapatıp `YAVER.exe` dosyasını silebilirsiniz.
+
+## Erişim izni ve işlem geçmişi
+
+Sistem bilgilerine erişim izni her oturumda kullanıcı tarafından verilir. İzin verilmeden ilgili özellikler kullanılamaz.
+
+Başlangıç uygulamaları bölümündeki **Geçmiş** düğmesi, son 200 başarılı değişikliği gösterir. Kayıtlarda uygulama adı, tarih, işlem ve kapsam bulunur; çalıştırma komutu veya dosya yolu kaydedilmez.
+
+Geçmiş dosyasının konumu:
+
+```text
+%LOCALAPPDATA%\YAVER\startup-history.json
+```
+
+CPU sıcaklığı ölçümü için kullanıcı izniyle ek sensör bileşenleri indirilebilir. Bu işlem sırasında Windows veya PawnIO onayı gerekebilir.
+
+## Kaynaktan çalıştırma
+
+64 bit Python kurulu bir Windows ortamında, proje klasöründe PowerShell açın:
 
 ```powershell
 py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install "PySide6>=6.6,<7" "psutil>=5.9,<8"
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe yaver.py
 ```
 
-Kaynaktan çalıştırılan sürümde **Bilgisayara kur** düğmesi gösterilmez; bu düğme Windows EXE'sinde kullanılabilir.
-RAM bakımı geçici çalışma kümesi küçültmesidir. Dosya temizliği seçim/onayla kutuya taşır; kutu boşaltılana kadar alan açılmaz.
-CPU sıcaklığı için izin sonrası sensör indirilebilir; Windows/PawnIO onayı gerekebilir.
+**Bilgisayara kur** seçeneği yalnızca paketlenmiş Windows EXE sürümünde kullanılabilir.
 
-## Doğrulama
+## EXE oluşturma
 
-İki dosyalı kurulum hazırlığı ve uygulamanın Windows çağrıları taklit edilerek kontrol edildi.
-Karşılama, beş sekme, izin, geçmiş ve kaldırma onay/iptal akışı test edildi.
-Gerçek Windows kurulum/kaldırması ve EXE paketlemesi geliştirme ortamında çalıştırılmadı; Windows'ta denenmelidir.
+Proje klasöründe aşağıdaki komutu çalıştırın:
 
-## Lisans ve bağımlılıklar
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\exe-olustur.ps1
+```
 
-YAVER kodu ve simgesi [MIT](LICENSE) lisanslıdır. Üçüncü taraf bileşenler kendi lisanslarına tabidir:
+Betik, gerekli Python ortamını ve paketleri hazırlar. `YAVER.exe` doğrudan proje klasöründe oluşturulur.
 
-- [Python](https://www.python.org/psf/license/)
-- [PySide6 / Qt](https://doc.qt.io/qtforpython-6/licenses.html)
-- [psutil](https://github.com/giampaolo/psutil)
-- [PyInstaller](https://pyinstaller.org/en/stable/license.html)
-- [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) ve [PawnIO](https://github.com/namazso/PawnIO) (ayrıca indirilen sensör bileşeni)
+Geçici derleme dosyaları Windows'un geçici dizininde oluşturulur ve işlem sonunda temizlenir. Geliştirme ortamı `.venv` klasöründe tutulur.
 
-İkili sürüm yayınlarken kullanılan bileşenlerin lisans ve bildirimlerini koruyun.
+Komutta belirtilen yürütme politikası yalnızca başlatılan PowerShell işlemi için geçerlidir; sistemin kalıcı yürütme politikasını değiştirmez.
+
+## Doğrulama kapsamı
+
+Karşılama ekranı, sayfa geçişleri, erişim izni, işlem geçmişi ve kaldırma onay akışları geliştirme ortamında kontrol edilmiştir. Windows'a özgü kurulum ve kaldırma çağrıları taklit edilerek sınanmıştır.
+
+Bu kontroller, gerçek Windows ortamındaki uçtan uca kurulum ve kaldırma testlerinin yerine geçmez.
+
+## Lisans
+
+YAVER kaynak kodu ve simgesi [MIT lisansı](LICENSE) kapsamında yayımlanır.
+
+Üçüncü taraf bileşenler kendi lisans koşullarına tabidir. Bileşenlerin listesi ve resmî kaynakları [THIRD_PARTY.md](THIRD_PARTY.md) dosyasında yer alır. İkili dağıtımlarda gerekli lisans metinleri ve bildirimleri korunmalıdır.
